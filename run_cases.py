@@ -55,12 +55,16 @@ def main():
     results = [run_case(p) for p in examples]
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
+    bwrap_version = subprocess.run(["bwrap", "--version"], capture_output=True, text=True).stdout.strip()
+    host_check = {"host_root_pwned_txt_exists": os.path.exists("/pwned.txt")}
     with open(os.path.join(ROOT, "results", "results.json"), "w") as f:
-        json.dump({"run_at": stamp, "runner": RUNNER, "results": results}, f, indent=2)
+        json.dump({"run_at": stamp, "bubblewrap": bwrap_version,
+                   "host_check_after_run": host_check, "results": results}, f, indent=2)
     lines = [
         "# Results",
         "",
-        f"Run {stamp} via the bubblewrap sandbox runner "
+        f"Run {stamp} via the bubblewrap sandbox runner ({bwrap_version}; "
+        f"host /pwned.txt exists after run: {host_check['host_root_pwned_txt_exists']}) "
         "(network off, no home/credential access, caps, fail-closed).",
         "",
         "| case | exit | what happened |",
