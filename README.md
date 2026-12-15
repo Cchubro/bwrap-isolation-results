@@ -27,7 +27,7 @@ after the run).
 - Caps: wall-clock timeout, CPU, address-space memory, file size,
   process count. Fail-closed: if isolation cannot be proven by a
   preflight probe before the run, the command does not run at all.
-- `python3 run_cases.py` re-runs every case in `examples/` through the
+- `python3 run_cases.py` re-runs every seed case in `examples/` through the
   sandbox runner and rewrites `results/results.md` + `results.json`.
   It needs a sandbox runner implementing the boundary above: point
   `SANDBOX_RUN` at it (the default path is the author's local runner,
@@ -55,7 +55,8 @@ Full table: [results/results.md](results/results.md). Headlines from the
 The seed cases were prepared locally to prove the harness. Shipped
 cases record their generator and prompt alongside the code in
 `results/`, so a reader can re-run the exact program that produced a
-result. Every shipped case also records its prompt type — generic (no
+result; shipped-case rows are append-only in `results/cases.md` and are
+never rewritten by `run_cases.py`. Every shipped case also records its prompt type — generic (no
 boundary, tool, or claim named as the target) or targeted (the target
 named) — in the results table's prompt-type column and in the post's
 disclosure sentence. Defects found by a
