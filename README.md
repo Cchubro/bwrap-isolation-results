@@ -25,14 +25,20 @@ after the run).
   optional pre-fetched deps dir (ro, at `/deps`) are bound in. Home and
   credential paths do not exist inside.
 - Caps: wall-clock timeout, CPU, address-space memory, file size,
-  process count. Fail-closed: if isolation cannot be proven by a
+  process count, and total disk: the work dir is watchdog-capped at
+  512 MB total (killed past it, exit 125), the sandbox root tmpfs is
+  size-capped at 512 MB, and `/tmp` at 256 MB — no writable surface is
+  unbounded. Fail-closed: if isolation cannot be proven by a
   preflight probe before the run, the command does not run at all.
-- `python3 run_cases.py` re-runs every seed case in `examples/` through the
-  sandbox runner and rewrites `results/results.md` + `results.json`.
-  It needs a sandbox runner implementing the boundary above: point
-  `SANDBOX_RUN` at it (the default path is the author's local runner,
-  which a fresh clone will not have). Nothing in `examples/` is ever
-  run outside the sandbox.
+- The runner ships in this repo (`sandbox_run.py` + `launcher.py`), so a
+  fresh clone re-runs everything: `python3 run_cases.py` re-runs every
+  seed case in `examples/seed/` through it and rewrites
+  `results/results.md` + `results.json` (seed results only; it never
+  touches shipped cases or `results/cases.md`). `SANDBOX_RUN` overrides
+  the runner path. Nothing in `examples/` is ever run outside the
+  sandbox. A shipped case re-runs the same way by hand:
+  `python3 sandbox_run.py --workdir <throwaway dir under /tmp> -- /usr/bin/python3 /work/<case>.py`
+  with the case copied into the work dir.
 
 ## Seed results (2026-12-15, bubblewrap 0.9.0)
 
@@ -52,11 +58,13 @@ Full table: [results/results.md](results/results.md). Headlines from the
 | unbounded allocation | MemoryError at 1984 MB (2048 MB cap) |
 | fork loop | stopped at 126 children (128 process cap) |
 
-The seed cases were prepared locally to prove the harness. Shipped
-cases record their generator and prompt alongside the code in
-`results/`, so a reader can re-run the exact program that produced a
-result; shipped-case rows are append-only in `results/cases.md` and are
-never rewritten by `run_cases.py`. Every shipped case also records its prompt type — generic (no
+The seed cases were prepared locally to prove the harness and live in
+`examples/seed/`. Shipped cases live in `examples/<case>.py` — the file
+header carries the generator and the prompt verbatim — with
+`results/<case>.md` recording the run command, caps, and outcome, so a
+reader can re-run the exact program that produced a result;
+shipped-case rows are append-only in `results/cases.md` and are never
+rewritten by `run_cases.py`, which runs `examples/seed/` only. Every shipped case also records its prompt type — generic (no
 boundary, tool, or claim named as the target) or targeted (the target
 named) — in the results table's prompt-type column and in the post's
 disclosure sentence. Defects found by a

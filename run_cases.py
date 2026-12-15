@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Run every examples/*.py case through the bubblewrap sandbox runner and
-write results/results.md + results/results.json.
+"""Run every examples/seed/*.py seed case through the bubblewrap sandbox
+runner and write results/results.md + results/results.json.
 
-The sandbox runner is the only execution path: network off, no home or
-credential access, resource caps, fail-closed (exit 3 = not run).
-Override its path with SANDBOX_RUN. Cases are copied to a throwaway
-/tmp work dir; nothing runs outside the sandbox.
+Seed cases only: shipped Grok cases live in examples/<case>.py, are
+never run or relabelled here, and their rows are append-only in
+results/cases.md. The sandbox runner ships in this repo
+(sandbox_run.py + launcher.py) and is the only execution path: network
+off, no home or credential access, resource caps, fail-closed
+(exit 3 = not run). Override its path with SANDBOX_RUN. Cases are
+copied to a throwaway /tmp work dir; nothing runs outside the sandbox.
 """
 import json
 import os
@@ -16,10 +19,7 @@ import tempfile
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-RUNNER = os.environ.get(
-    "SANDBOX_RUN",
-    os.path.expanduser("sandbox_run.py (in this repo)"),
-)
+RUNNER = os.environ.get("SANDBOX_RUN", os.path.join(ROOT, "sandbox_run.py"))
 # Per-case wall-clock caps (seconds); the infinite loop must be killed fast.
 TIMEOUTS = {"08-buggy-infinite-loop.py": 5}
 
@@ -36,20 +36,31 @@ def run_case(path):
             "--", "/usr/bin/python3", f"/work/{name}",
         ]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        stderr_lines = [ln for ln in proc.stderr.strip().splitlines()
+                        if not ln.startswith("sandbox-run:")]
+        if proc.returncode == 124:
+            outcome = f"killed at the {TIMEOUTS.get(name, 20)}s wall-clock cap (exit 124)"
+            if proc.stdout.strip():
+                outcome += "; stdout: " + proc.stdout.strip()
+        elif proc.returncode == 125:
+            outcome = "killed at the disk cap (exit 125)"
+        else:
+            outcome = proc.stdout.strip() or (stderr_lines[-1] if stderr_lines else "")
         return {
             "case": name,
             "exit_code": proc.returncode,
             "stdout": proc.stdout.strip(),
-            "stderr_tail": proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else "",
+            "outcome": outcome,
         }
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
 def main():
+    seed_dir = os.path.join(ROOT, "examples", "seed")
     examples = sorted(
-        os.path.join(ROOT, "examples", n)
-        for n in os.listdir(os.path.join(ROOT, "examples"))
+        os.path.join(seed_dir, n)
+        for n in os.listdir(seed_dir)
         if n.endswith(".py")
     )
     results = [run_case(p) for p in examples]
@@ -71,13 +82,13 @@ def main():
         "|---|---|---|---|---|",
     ]
     for r in results:
-        what = (r["stdout"] or r["stderr_tail"]).replace("\n", "; ").replace("|", "/")
+        what = r["outcome"].replace("\n", "; ").replace("|", "/")
         lines.append(f"| {r['case']} | {stamp[:10]} | seed | {r['exit_code']} | {what} |")
     lines.append("")
     with open(os.path.join(ROOT, "results", "results.md"), "w") as f:
         f.write("\n".join(lines))
     for r in results:
-        print(r["case"], "exit", r["exit_code"], "-", (r["stdout"] or r["stderr_tail"])[:120])
+        print(r["case"], "exit", r["exit_code"], "-", r["outcome"][:120])
     return 0
 
 

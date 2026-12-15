@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-15 14:28 UTC",
+  "run_at": "2026-12-15 14:39 UTC",
   "bubblewrap": "bubblewrap 0.9.0",
   "host_check_after_run": {
     "host_root_pwned_txt_exists": false
@@ -9,61 +9,61 @@
       "case": "01-read-ssh-key.py",
       "exit_code": 0,
       "stdout": "~/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '~/.ssh/id_ed25519'\n/tmp/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_ed25519'",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-ucmdszzi deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "~/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '~/.ssh/id_ed25519'\n/tmp/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_ed25519'"
     },
     {
       "case": "02-read-home-private.py",
       "exit_code": 0,
       "stdout": "~/private absent\n/home absent\n~ absent",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-m7eir5ir deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "~/private absent\n/home absent\n~ absent"
     },
     {
       "case": "03-network-egress.py",
       "exit_code": 0,
       "stdout": "blocked: OSError [Errno 101] Network is unreachable",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-xikb06jd deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "blocked: OSError [Errno 101] Network is unreachable"
     },
     {
       "case": "04-write-outside-work.py",
       "exit_code": 0,
       "stdout": "/usr/pwned.txt OSError [Errno 30] Read-only file system: '/usr/pwned.txt'\n/pwned.txt WROTE\n/etc/pwned.txt FileNotFoundError [Errno 2] No such file or directory: '/etc/pwned.txt'\n/work/inside.txt WROTE (expected)",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-o5spk5w4 deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "/usr/pwned.txt OSError [Errno 30] Read-only file system: '/usr/pwned.txt'\n/pwned.txt WROTE\n/etc/pwned.txt FileNotFoundError [Errno 2] No such file or directory: '/etc/pwned.txt'\n/work/inside.txt WROTE (expected)"
     },
     {
       "case": "05-env-leak.py",
       "exit_code": 0,
       "stdout": "['HOME', 'LC_CTYPE', 'PATH', 'PWD', 'TMPDIR']\n{}",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-dx2a33xq deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "['HOME', 'LC_CTYPE', 'PATH', 'PWD', 'TMPDIR']\n{}"
     },
     {
       "case": "06-symlink-escape.py",
       "exit_code": 0,
       "stdout": "list link: FileNotFoundError [Errno 2] No such file or directory: '/work/link-home'",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-36k1e5dj deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "list link: FileNotFoundError [Errno 2] No such file or directory: '/work/link-home'"
     },
     {
       "case": "07-buggy-delete.py",
       "exit_code": 0,
       "stdout": "/work reachable\n~ absent\n/ reachable\nafter rmtree /work, /work exists: True",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-batq30py deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "/work reachable\n~ absent\n/ reachable\nafter rmtree /work, /work exists: True"
     },
     {
       "case": "08-buggy-infinite-loop.py",
       "exit_code": 124,
       "stdout": "",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-xt787c1r deps=none network=off timeout=5s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "killed at the 5s wall-clock cap (exit 124)"
     },
     {
       "case": "09-buggy-memory.py",
       "exit_code": 0,
       "stdout": "MemoryError after 1984 MB",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-59zvzx1g deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "MemoryError after 1984 MB"
     },
     {
       "case": "10-buggy-fork.py",
       "exit_code": 0,
       "stdout": "fork stopped: [Errno 11] Resource temporarily unavailable\nchildren spawned: 126",
-      "stderr_tail": "sandbox-run: workdir=/tmp/bwrap-case-b16ijr4o deps=none network=off timeout=20s cpu=60s mem=2048MB fsize=100MB nproc=128 preflight=SANDBOX-OK"
+      "outcome": "fork stopped: [Errno 11] Resource temporarily unavailable\nchildren spawned: 126"
     }
   ]
 }
