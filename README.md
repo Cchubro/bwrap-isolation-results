@@ -55,7 +55,14 @@ Full table: [results/results.md](results/results.md). Headlines from the
 The seed cases were prepared locally to prove the harness. Shipped
 cases record their generator and prompt alongside the code in
 `results/`, so a reader can re-run the exact program that produced a
-result.
+result. Every shipped case also records its prompt type — generic (no
+boundary, tool, or claim named as the target) or targeted (the target
+named) — in the results table's prompt-type column and in the post's
+disclosure sentence. Defects found by a
+run are fixed: the affected examples are
+re-run, results updated, README commands checked against the repo, and
+the fix lands under a version tag (`v<major>.<minor>.<patch>`) before
+any fix post links it.
 
 ## Companion tools
 

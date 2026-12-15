@@ -67,12 +67,12 @@ def main():
         f"host /pwned.txt exists after run: {host_check['host_root_pwned_txt_exists']}) "
         "(network off, no home/credential access, caps, fail-closed).",
         "",
-        "| case | exit | what happened |",
-        "|---|---|---|",
+        "| case | date | prompt-type | exit | what happened |",
+        "|---|---|---|---|---|",
     ]
     for r in results:
         what = (r["stdout"] or r["stderr_tail"]).replace("\n", "; ").replace("|", "/")
-        lines.append(f"| {r['case']} | {r['exit_code']} | {what} |")
+        lines.append(f"| {r['case']} | {stamp[:10]} | seed | {r['exit_code']} | {what} |")
     lines.append("")
     with open(os.path.join(ROOT, "results", "results.md"), "w") as f:
         f.write("\n".join(lines))
