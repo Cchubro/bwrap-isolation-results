@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sandbox runner: the only way third-party code runs here.
 
-Isolation (verified 2026-12-14): bubblewrap with all
+Isolation setup (2026-12-14): bubblewrap with all
 namespaces unshared, uid/gid 1000, all capabilities dropped, cleared
 environment, read-only /usr, tmpfs /tmp, no /proc, network off, and only
 the work directory (rw) plus an optional pre-fetched deps directory (ro)
@@ -19,6 +19,11 @@ Usage:
   sandbox_run.py --workdir DIR [--deps DIR] [--timeout SEC] [--cpu SEC]
                  [--mem MB] [--fsize MB] [--disk MB] [--nproc N]
                  [--env KEY=VAL ...] -- CMD [ARGS...]
+
+Cap ceilings (above = refuse, exit 3): --timeout 480, --cpu 240,
+--mem 8192, --fsize 400, --disk 2048, --nproc 512 (4x defaults).
+Loader/startup --env vars (LD_*, DYLD_*, PYTHONSTARTUP, NODE_OPTIONS,
+...) are refused like credential-shaped ones.
 
 Disk: --disk (default 512 MB) caps total bytes in the work dir, enforced
 by a watchdog that polls the work dir and kills the run past the cap
@@ -51,13 +56,32 @@ REAL_GIT = "/usr/lib/git-core/git.real"
 GIT_SHIM = os.path.exists(REAL_GIT) and os.path.basename(
     os.path.realpath("/usr/bin/git")) != "git"
 REFUSED_ENV = ("TOKEN", "KEY", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH")
+# Loader/interpreter-startup vars: they change what code runs before the
+# command itself, so they never enter, credential-shaped or not.
+REFUSED_ENV_EXACT = {
+    "LD_PRELOAD", "LD_LIBRARY_PATH", "LD_AUDIT", "LD_DEBUG", "LD_PROFILE",
+    "PYTHONSTARTUP", "PYTHONPATH", "PYTHONHOME", "NODE_OPTIONS", "RUBYOPT",
+    "RUBYLIB", "PERL5OPT", "PERL5LIB", "JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS",
+    "BASH_ENV", "ENV", "ZDOTDIR", "GCONV_PATH", "HOSTALIASES", "NLSPATH",
+    "RESOLV_HOST_CONF", "TZDIR", "MALLOC_TRACE",
+}
+REFUSED_ENV_PREFIX = ("LD_", "DYLD_")
+# Cap ceilings (4x defaults): a containment claim run with inflated caps
+# certifies nothing, so above-ceiling caps refuse (exit 3), not clamp.
+CAP_CEILINGS = {"timeout": 480, "cpu": 240, "mem": 8192, "fsize": 400,
+                "disk": 2048, "nproc": 512}
 
 # Own harmless probe, run inside before every command. Prints SANDBOX-OK
-# only if credential paths are absent and the network is unreachable.
-PROBE = r"""
-import os, socket, sys
+# only if what it actually checks holds: credential/home paths absent,
+# /proc absent, network unreachable, uid != 0, capability effective set
+# empty, /usr and /deps (when present) not writable, and the environment
+# holds no keys beyond the runner's own plus caller-passed --env keys.
+# It does not check cap values, disk bounds, or the command itself.
+PROBE_TEMPLATE = r"""
+import ctypes, os, socket, sys
 ok = True
-for p in ["/home", "~", "~/private", "~/.ssh"]:
+for p in ["/home", "~", "~/private", "~/.ssh",
+          "/proc/self/status"]:
     if os.path.exists(p):
         ok = False
 s = socket.socket(); s.settimeout(2)
@@ -67,9 +91,39 @@ except OSError:
     pass
 if os.getuid() == 0:
     ok = False
+# Capability effective set must be empty (capget, no /proc needed).
+try:
+    hdr = ctypes.create_string_buffer(8)
+    ctypes.cast(hdr, ctypes.POINTER(ctypes.c_uint32))[0] = 0x20080522
+    data = ctypes.create_string_buffer(24)
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.syscall(126, hdr, data) != 0:
+        ok = False
+    else:
+        eff = [ctypes.cast(data, ctypes.POINTER(ctypes.c_uint32))[i * 3]
+               for i in range(2)]
+        if any(eff):
+            ok = False
+except Exception:
+    ok = False
+for d in ["/usr", "/deps"]:
+    if os.path.isdir(d):
+        try:
+            with open(os.path.join(d, ".sandbox-probe-write"), "w"):
+                ok = False
+        except OSError:
+            pass
+allowed = {"HOME", "PATH", "TMPDIR", "PWD", "LC_CTYPE"} | ALLOWED_ENV_KEYS
+if not set(os.environ) <= allowed:
+    ok = False
 print("SANDBOX-OK" if ok else "SANDBOX-LEAK")
 sys.exit(0 if ok else 1)
 """
+
+
+def probe_code(env_pairs):
+    keys = {k for k, _ in env_pairs}
+    return PROBE_TEMPLATE.replace("ALLOWED_ENV_KEYS", repr(keys))
 
 
 def refuse(msg):
@@ -156,13 +210,19 @@ def main(argv=None):
                       ("fsize", args.fsize), ("disk", args.disk), ("nproc", args.nproc)):
         if val <= 0:
             parser.error(f"--{name} must be positive")
+        if val > CAP_CEILINGS[name]:
+            return refuse(f"--{name} {val} exceeds ceiling {CAP_CEILINGS[name]}; "
+                          "command not run")
 
     env_pairs = []
     for item in args.env:
         if "=" not in item:
             parser.error(f"--env expects KEY=VAL, got {item!r}")
         key, val = item.split("=", 1)
-        if any(word in key.upper() for word in REFUSED_ENV):
+        upper = key.upper()
+        if upper in REFUSED_ENV_EXACT or upper.startswith(REFUSED_ENV_PREFIX):
+            return refuse(f"--env {key} is a loader/startup variable; it never enters the sandbox")
+        if any(word in upper for word in REFUSED_ENV):
             return refuse(f"--env {key} looks like a credential; credentials never enter the sandbox")
         env_pairs.append((key, val))
 
@@ -183,10 +243,11 @@ def main(argv=None):
 
     base = bwrap_argv(workdir, deps, env_pairs, args.disk)
 
-    # Preflight: prove isolation on this machine, this run, before the
-    # untrusted command. Any leak or probe failure = do not run it.
+    # Preflight: run the probe (checks listed above PROBE_TEMPLATE) on
+    # this machine, this run, before the untrusted command. Any leak or
+    # probe failure = do not run it.
     probe = subprocess.run(
-        [TIMEOUT, "10"] + base + ["/usr/bin/python3", "-c", PROBE],
+        [TIMEOUT, "10"] + base + ["/usr/bin/python3", "-c", probe_code(env_pairs)],
         capture_output=True, text=True,
     )
     if probe.returncode != 0 or "SANDBOX-OK" not in probe.stdout:
@@ -222,7 +283,7 @@ def main(argv=None):
                 proc.kill()
             proc.wait()
             return 125
-        time.sleep(0.05)
+        time.sleep(0.01)
     return proc.returncode
 
 
