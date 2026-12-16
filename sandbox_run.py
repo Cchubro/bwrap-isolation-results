@@ -42,6 +42,14 @@ BWRAP = "/usr/bin/bwrap"
 PRLIMIT = "/usr/bin/prlimit"
 TIMEOUT = "/usr/bin/timeout"
 LAUNCHER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "launcher.py")
+# Host /usr/bin/git may be a wrapper (git wrapper) that needs /dev/fd, which
+# does not exist inside (no /proc): git config then exits 128 and any tool
+# leg that writes repo config fails. When the real git binary sits beside
+# the wrapper, shim `git` to it inside the sandbox only; on a host with a
+# plain /usr/bin/git no shim is added and PATH is unchanged.
+REAL_GIT = "/usr/lib/git-core/git.real"
+GIT_SHIM = os.path.exists(REAL_GIT) and os.path.basename(
+    os.path.realpath("/usr/bin/git")) != "git"
 REFUSED_ENV = ("TOKEN", "KEY", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH")
 
 # Own harmless probe, run inside before every command. Prints SANDBOX-OK
@@ -94,13 +102,15 @@ def bwrap_argv(workdir, deps, env_pairs, disk_mb=512):
     ]
     if deps:
         argv += ["--ro-bind", deps, "/deps"]
+    if GIT_SHIM:
+        argv += ["--dir", "/shim", "--symlink", REAL_GIT, "/shim/git"]
     argv += [
         "--unshare-all",
         "--die-with-parent",
         "--new-session",
         "--clearenv",
         "--setenv", "HOME", "/tmp",
-        "--setenv", "PATH", "/usr/bin:/bin",
+        "--setenv", "PATH", "/shim:/usr/bin:/bin" if GIT_SHIM else "/usr/bin:/bin",
         "--setenv", "TMPDIR", "/tmp",
     ]
     for key, val in env_pairs:

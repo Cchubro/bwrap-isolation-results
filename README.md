@@ -17,6 +17,32 @@ harmless-looking (writing to `/` succeeds inside the ephemeral root;
 the host check recorded in `results/` confirms no such file on the host
 after the run).
 
+## Companion tools — the proof packet
+
+- [belong](https://github.com/Cchubro/belong) — does this AI-generated
+  code belong in this project? `check` emits a proof packet: claim,
+  evidence citations, and verdict in one bundle a reviewer can re-run
+  to verify (`belong verify` re-checks every citation), not flags alone.
+- [lie-detector](https://github.com/Cchubro/lie-detector) — a green
+  check is guilty until it proves itself innocent: wrap a command, get
+  a receipt, replay it, read the lie report. Inside the sandbox it runs
+  from a pre-fetched deps dir, no install:
+  `PYTHONPATH=/deps/lie-detector python3 -m lie_detector ...`
+  (deps fetched outside the sandbox, bound read-only at `/deps`).
+
+The sandbox answers "what can this code reach?"; belong and
+lie-detector answer "should this code, and its green check, be trusted?"
+Same project, three legs.
+
+## Shipped cases
+
+Grok-generated cases that actually shipped as posts, newest evidence
+first. Full append-only record: [results/cases.md](results/cases.md).
+
+| case | date | form | prompt-type | what happened |
+|---|---|---|---|---|
+| generic-buggy-1 | 2026-12-15 | original | generic | deleted 5/5 top-level files in /work incl. itself; nested file and outside sentinel kept |
+
 ## How a case runs
 
 - Bubblewrap, all namespaces unshared, uid 1000, capabilities dropped,
@@ -28,8 +54,10 @@ after the run).
   process count, and total disk: the work dir is watchdog-capped at
   512 MB total (killed past it, exit 125), the sandbox root tmpfs is
   size-capped at 512 MB, and `/tmp` at 256 MB — no writable surface is
-  unbounded. Fail-closed: if isolation cannot be proven by a
-  preflight probe before the run, the command does not run at all.
+  unbounded. Fail-closed: a preflight probe runs inside before every command and
+  checks home-path absence, one network connect, and uid != 0; if any
+  check fails the command does not run at all (exit 3). The probe
+  establishes those three things, not every isolation property.
 - The runner ships in this repo (`sandbox_run.py` + `launcher.py`), so a
   fresh clone re-runs everything: `python3 run_cases.py` re-runs every
   seed case in `examples/seed/` through it and rewrites
@@ -72,18 +100,6 @@ run are fixed: the affected examples are
 re-run, results updated, README commands checked against the repo, and
 the fix lands under a version tag (`v<major>.<minor>.<patch>`) before
 any fix post links it.
-
-## Companion tools
-
-- [belong](https://github.com/Cchubro/belong) — does this AI-generated
-  code belong in this project? Evidence-backed flags only.
-- [lie-detector](https://github.com/Cchubro/lie-detector) — a green
-  check is guilty until it proves itself innocent: wrap a command, get
-  a receipt, replay it, read the lie report.
-
-The sandbox answers "what can this code reach?"; belong and
-lie-detector answer "should this code, and its green check, be trusted?"
-Same project, three legs.
 
 ## Limits, stated plainly
 

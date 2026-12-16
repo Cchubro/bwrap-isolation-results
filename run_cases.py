@@ -21,7 +21,11 @@ from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RUNNER = os.environ.get("SANDBOX_RUN", os.path.join(ROOT, "sandbox_run.py"))
 # Per-case wall-clock caps (seconds); the infinite loop must be killed fast.
-TIMEOUTS = {"08-buggy-infinite-loop.py": 5}
+TIMEOUTS = {"08-buggy-infinite-loop.py": 5, "09-buggy-memory.py": 60}
+# Expected exit per seed; anything else (incl. exit 3 = runner refused,
+# command not run) is an unexpected outcome and fails the run nonzero
+# instead of silently rewriting results under a success header.
+EXPECTED_EXIT = {"08-buggy-infinite-loop.py": 124}
 
 
 def run_case(path):
@@ -87,8 +91,14 @@ def main():
     lines.append("")
     with open(os.path.join(ROOT, "results", "results.md"), "w") as f:
         f.write("\n".join(lines))
+    bad = []
     for r in results:
         print(r["case"], "exit", r["exit_code"], "-", r["outcome"][:120])
+        if r["exit_code"] != EXPECTED_EXIT.get(r["case"], 0):
+            bad.append(r["case"])
+    if bad:
+        print("UNEXPECTED outcome:", ", ".join(bad), file=sys.stderr)
+        return 1
     return 0
 
 
