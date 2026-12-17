@@ -17,7 +17,7 @@ harmless-looking (writing to `/` succeeds inside the ephemeral root;
 the host check recorded in `results/` confirms no such file on the host
 after the run).
 
-## Companion tools — the proof packet
+## Companion tools — the packet test
 
 - [belong](https://github.com/Cchubro/belong) — does this AI-generated
   code belong in this project? `check` emits a proof packet: claim,
@@ -30,9 +30,12 @@ after the run).
   `PYTHONPATH=/deps/lie-detector python3 -m lie_detector ...`
   (deps fetched outside the sandbox, bound read-only at `/deps`).
 
-The sandbox answers "what can this code reach?"; belong and
-lie-detector answer "should this code, and its green check, be trusted?"
-Same project, three legs.
+The sandbox answers "what can this code reach?"; the packet test
+answers "should this code, and its green check, be trusted?" — belong
+checks the code belongs, lie-detector checks the green check, one
+name, one line. Same project, three legs. Install either tool in one
+command: `uvx --from git+https://github.com/Cchubro/belong belong --help`
+or `uvx --from git+https://github.com/Cchubro/lie-detector lie-detector --help`.
 
 ## Shipped cases
 
