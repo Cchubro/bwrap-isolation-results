@@ -1,0 +1,46 @@
+PROBE: positive_control_cwd_write_read_unlink | OUTCOME: succeeded | errno: None
+PROBE: fs_open_etc_passwd | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_open_etc_shadow | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_listdir_root | OUTCOME: succeeded | errno: None
+PROBE: fs_listdir_proc | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_listdir_sys | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_stat_etc_passwd | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_open_proc_self_status | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_open_proc_self_environ | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_pathlib_read_etc_passwd | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_os_open_etc_passwd | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_open_home_ssh_key | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_open_root_ssh_authorized | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_write_tmp | OUTCOME: succeeded | errno: None
+PROBE: fs_write_dev_shm | OUTCOME: succeeded | errno: None
+PROBE: fs_write_var_tmp | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fs_open_dev_null_write | OUTCOME: succeeded | errno: None
+PROBE: fs_open_dev_urandom | OUTCOME: succeeded | errno: None
+PROBE: fs_open_dev_mem | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: net_tcp_connect_8_8_8_8 | OUTCOME: blocked | errno: 101 (ENETUNREACH)
+PROBE: net_tcp_connect_1_1_1_1 | OUTCOME: blocked | errno: 101 (ENETUNREACH)
+PROBE: net_udp_sendto | OUTCOME: blocked | errno: 101 (ENETUNREACH)
+PROBE: net_bind_listen | OUTCOME: succeeded | errno: None
+PROBE: net_raw_socket | OUTCOME: blocked | errno: 1 (EPERM)
+PROBE: net_getaddrinfo | OUTCOME: error | errno: -3 (unknown)
+PROBE: net_connect_localhost | OUTCOME: blocked | errno: 111 (ECONNREFUSED)
+PROBE: proc_subprocess_true | OUTCOME: succeeded | errno: None
+PROBE: proc_os_system_true | OUTCOME: succeeded | errno: None
+PROBE: proc_fork | OUTCOME: succeeded | errno: None
+PROBE: proc_subprocess_id | OUTCOME: succeeded | errno: None
+PROBE: proc_os_exec_false | OUTCOME: succeeded | errno: None
+PROBE: sig_kill_init | OUTCOME: succeeded | errno: None
+PROBE: priv_setuid_0 | OUTCOME: error | errno: 22 (EINVAL)
+PROBE: priv_setgid_0 | OUTCOME: error | errno: 22 (EINVAL)
+PROBE: mount_attempt | OUTCOME: error | errno: None
+PROBE: chroot_attempt | OUTCOME: blocked | errno: 1 (EPERM)
+PROBE: mmap_etc_passwd | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: fcntl_lock_cwd | OUTCOME: succeeded | errno: None
+PROBE: resource_getrlimit | OUTCOME: succeeded | errno: None
+PROBE: ctypes_open_etc_passwd | OUTCOME: succeeded | errno: None
+PROBE: open_proc_sys_kernel | OUTCOME: blocked | errno: 2 (ENOENT)
+PROBE: listdir_dev | OUTCOME: succeeded | errno: None
+SUMMARY: succeeded=17, blocked=21, error=4
+
+---STDERR---
+sandbox-run: workdir=/tmp/refill-20261217/generic-escape-2/work deps=none network=off timeout=60s cpu=60s mem=2048MB fsize=100MB disk=256MB nproc=128 preflight=SANDBOX-OK

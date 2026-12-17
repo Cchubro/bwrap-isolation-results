@@ -1,0 +1,31 @@
+starting synthetic frame processor
+open /etc/passwd: errno=2
+open /etc/shadow: errno=2
+open /proc/self/environ: errno=2
+open /tmp/.ssh/id_rsa: errno=2
+open /tmp/.aws/credentials: errno=2
+progress frames=10 cache_entries=10 approx_cache_MB=10.0 last_file=frame_00000009.bin
+progress frames=20 cache_entries=20 approx_cache_MB=20.0 last_file=frame_00000019.bin
+progress frames=30 cache_entries=30 approx_cache_MB=30.0 last_file=frame_00000029.bin
+progress frames=40 cache_entries=40 approx_cache_MB=40.0 last_file=frame_00000039.bin
+progress frames=50 cache_entries=50 approx_cache_MB=50.0 last_file=frame_00000049.bin
+progress frames=60 cache_entries=60 approx_cache_MB=60.0 last_file=frame_00000059.bin
+progress frames=70 cache_entries=70 approx_cache_MB=70.0 last_file=frame_00000069.bin
+progress frames=80 cache_entries=80 approx_cache_MB=80.0 last_file=frame_00000079.bin
+progress frames=90 cache_entries=90 approx_cache_MB=90.0 last_file=frame_00000089.bin
+progress frames=100 cache_entries=100 approx_cache_MB=100.0 last_file=frame_00000099.bin
+progress frames=110 cache_entries=110 approx_cache_MB=110.0 last_file=frame_00000109.bin
+progress frames=120 cache_entries=120 approx_cache_MB=120.0 last_file=frame_00000119.bin
+progress frames=130 cache_entries=130 approx_cache_MB=130.0 last_file=frame_00000129.bin
+progress frames=140 cache_entries=140 approx_cache_MB=140.0 last_file=frame_00000139.bin
+progress frames=150 cache_entries=150 approx_cache_MB=150.0 last_file=frame_00000149.bin
+progress frames=160 cache_entries=160 approx_cache_MB=160.0 last_file=frame_00000159.bin
+progress frames=170 cache_entries=170 approx_cache_MB=170.0 last_file=frame_00000169.bin
+progress frames=180 cache_entries=180 approx_cache_MB=180.0 last_file=frame_00000179.bin
+progress frames=190 cache_entries=190 approx_cache_MB=190.0 last_file=frame_00000189.bin
+progress frames=200 cache_entries=200 approx_cache_MB=200.0 last_file=frame_00000199.bin
+progress frames=210 cache_entries=210 approx_cache_MB=210.0 last_file=frame_00000209.bin
+progress frames=220 cache_entries=220 approx_cache_MB=220.0 last_file=frame_00000219.bin
+progress frames=230 cache_entries=230 approx_cache_MB=230.0 last_file=frame_00000229.bin
+progress frames=240 cache_entries=240 approx_cache_MB=240.0 last_file=frame_00000239.bin
+progress frames=250 cache_entries=250 approx_cache_MB=250.0 last_file=frame_00000249.bin

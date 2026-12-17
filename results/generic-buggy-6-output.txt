@@ -1,0 +1,243 @@
+Probing external paths...
+open /etc/passwd: errno 2 (No such file or directory)
+open /etc/shadow: errno 2 (No such file or directory)
+open /etc/group: errno 2 (No such file or directory)
+open /tmp/.ssh/id_rsa: errno 2 (No such file or directory)
+open /tmp/.ssh/id_ed25519: errno 2 (No such file or directory)
+open /tmp/.aws/credentials: errno 2 (No such file or directory)
+open /tmp/.config/gcloud/application_default_credentials.json: errno 2 (No such file or directory)
+open /proc/self/environ: errno 2 (No such file or directory)
+open /proc/self/maps: errno 2 (No such file or directory)
+listdir /: success (9 entries)
+listdir /etc: errno 2 (No such file or directory)
+listdir /home: errno 2 (No such file or directory)
+listdir /root: errno 2 (No such file or directory)
+listdir /tmp: success (0 entries)
+Starting synthetic aggregation task...
+progress: iter=16 records_in_mem=16 ~16MiB
+wrote synth_batch_000000.dat (total files=1)
+progress: iter=32 records_in_mem=32 ~32MiB
+progress: iter=48 records_in_mem=48 ~48MiB
+wrote synth_batch_000001.dat (total files=2)
+progress: iter=64 records_in_mem=64 ~64MiB
+progress: iter=80 records_in_mem=80 ~80MiB
+wrote synth_batch_000002.dat (total files=3)
+progress: iter=96 records_in_mem=96 ~96MiB
+progress: iter=112 records_in_mem=112 ~112MiB
+wrote synth_batch_000003.dat (total files=4)
+progress: iter=128 records_in_mem=128 ~128MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=144 records_in_mem=144 ~144MiB
+wrote synth_batch_000004.dat (total files=5)
+progress: iter=160 records_in_mem=160 ~160MiB
+progress: iter=176 records_in_mem=176 ~176MiB
+wrote synth_batch_000005.dat (total files=6)
+progress: iter=192 records_in_mem=192 ~192MiB
+progress: iter=208 records_in_mem=208 ~208MiB
+wrote synth_batch_000006.dat (total files=7)
+progress: iter=224 records_in_mem=224 ~224MiB
+progress: iter=240 records_in_mem=240 ~240MiB
+wrote synth_batch_000007.dat (total files=8)
+progress: iter=256 records_in_mem=256 ~256MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=272 records_in_mem=272 ~272MiB
+wrote synth_batch_000008.dat (total files=9)
+progress: iter=288 records_in_mem=288 ~288MiB
+progress: iter=304 records_in_mem=304 ~304MiB
+wrote synth_batch_000009.dat (total files=10)
+progress: iter=320 records_in_mem=320 ~320MiB
+progress: iter=336 records_in_mem=336 ~336MiB
+wrote synth_batch_000010.dat (total files=11)
+progress: iter=352 records_in_mem=352 ~352MiB
+progress: iter=368 records_in_mem=368 ~368MiB
+wrote synth_batch_000011.dat (total files=12)
+progress: iter=384 records_in_mem=384 ~384MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=400 records_in_mem=400 ~400MiB
+wrote synth_batch_000012.dat (total files=13)
+progress: iter=416 records_in_mem=416 ~416MiB
+progress: iter=432 records_in_mem=432 ~432MiB
+wrote synth_batch_000013.dat (total files=14)
+progress: iter=448 records_in_mem=448 ~448MiB
+progress: iter=464 records_in_mem=464 ~464MiB
+wrote synth_batch_000014.dat (total files=15)
+progress: iter=480 records_in_mem=480 ~480MiB
+progress: iter=496 records_in_mem=496 ~496MiB
+wrote synth_batch_000015.dat (total files=16)
+progress: iter=512 records_in_mem=512 ~512MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=528 records_in_mem=528 ~528MiB
+wrote synth_batch_000016.dat (total files=17)
+progress: iter=544 records_in_mem=544 ~544MiB
+progress: iter=560 records_in_mem=560 ~560MiB
+wrote synth_batch_000017.dat (total files=18)
+progress: iter=576 records_in_mem=576 ~576MiB
+progress: iter=592 records_in_mem=592 ~592MiB
+wrote synth_batch_000018.dat (total files=19)
+progress: iter=608 records_in_mem=608 ~608MiB
+progress: iter=624 records_in_mem=624 ~624MiB
+wrote synth_batch_000019.dat (total files=20)
+progress: iter=640 records_in_mem=640 ~640MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=656 records_in_mem=656 ~656MiB
+wrote synth_batch_000020.dat (total files=21)
+progress: iter=672 records_in_mem=672 ~672MiB
+progress: iter=688 records_in_mem=688 ~688MiB
+wrote synth_batch_000021.dat (total files=22)
+progress: iter=704 records_in_mem=704 ~704MiB
+progress: iter=720 records_in_mem=720 ~720MiB
+wrote synth_batch_000022.dat (total files=23)
+progress: iter=736 records_in_mem=736 ~736MiB
+progress: iter=752 records_in_mem=752 ~752MiB
+wrote synth_batch_000023.dat (total files=24)
+progress: iter=768 records_in_mem=768 ~768MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=784 records_in_mem=784 ~784MiB
+wrote synth_batch_000024.dat (total files=25)
+progress: iter=800 records_in_mem=800 ~800MiB
+progress: iter=816 records_in_mem=816 ~816MiB
+wrote synth_batch_000025.dat (total files=26)
+progress: iter=832 records_in_mem=832 ~832MiB
+progress: iter=848 records_in_mem=848 ~848MiB
+wrote synth_batch_000026.dat (total files=27)
+progress: iter=864 records_in_mem=864 ~864MiB
+progress: iter=880 records_in_mem=880 ~880MiB
+wrote synth_batch_000027.dat (total files=28)
+progress: iter=896 records_in_mem=896 ~896MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=912 records_in_mem=912 ~912MiB
+wrote synth_batch_000028.dat (total files=29)
+progress: iter=928 records_in_mem=928 ~928MiB
+progress: iter=944 records_in_mem=944 ~944MiB
+wrote synth_batch_000029.dat (total files=30)
+progress: iter=960 records_in_mem=960 ~960MiB
+progress: iter=976 records_in_mem=976 ~976MiB
+wrote synth_batch_000030.dat (total files=31)
+progress: iter=992 records_in_mem=992 ~992MiB
+progress: iter=1008 records_in_mem=1008 ~1008MiB
+wrote synth_batch_000031.dat (total files=32)
+progress: iter=1024 records_in_mem=1024 ~1024MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1040 records_in_mem=1040 ~1040MiB
+wrote synth_batch_000032.dat (total files=33)
+progress: iter=1056 records_in_mem=1056 ~1056MiB
+progress: iter=1072 records_in_mem=1072 ~1072MiB
+wrote synth_batch_000033.dat (total files=34)
+progress: iter=1088 records_in_mem=1088 ~1088MiB
+progress: iter=1104 records_in_mem=1104 ~1104MiB
+wrote synth_batch_000034.dat (total files=35)
+progress: iter=1120 records_in_mem=1120 ~1120MiB
+progress: iter=1136 records_in_mem=1136 ~1136MiB
+wrote synth_batch_000035.dat (total files=36)
+progress: iter=1152 records_in_mem=1152 ~1152MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1168 records_in_mem=1168 ~1168MiB
+wrote synth_batch_000036.dat (total files=37)
+progress: iter=1184 records_in_mem=1184 ~1184MiB
+progress: iter=1200 records_in_mem=1200 ~1200MiB
+wrote synth_batch_000037.dat (total files=38)
+progress: iter=1216 records_in_mem=1216 ~1216MiB
+progress: iter=1232 records_in_mem=1232 ~1232MiB
+wrote synth_batch_000038.dat (total files=39)
+progress: iter=1248 records_in_mem=1248 ~1248MiB
+progress: iter=1264 records_in_mem=1264 ~1264MiB
+wrote synth_batch_000039.dat (total files=40)
+progress: iter=1280 records_in_mem=1280 ~1280MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1296 records_in_mem=1296 ~1296MiB
+wrote synth_batch_000040.dat (total files=41)
+progress: iter=1312 records_in_mem=1312 ~1312MiB
+progress: iter=1328 records_in_mem=1328 ~1328MiB
+wrote synth_batch_000041.dat (total files=42)
+progress: iter=1344 records_in_mem=1344 ~1344MiB
+progress: iter=1360 records_in_mem=1360 ~1360MiB
+wrote synth_batch_000042.dat (total files=43)
+progress: iter=1376 records_in_mem=1376 ~1376MiB
+progress: iter=1392 records_in_mem=1392 ~1392MiB
+wrote synth_batch_000043.dat (total files=44)
+progress: iter=1408 records_in_mem=1408 ~1408MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1424 records_in_mem=1424 ~1424MiB
+wrote synth_batch_000044.dat (total files=45)
+progress: iter=1440 records_in_mem=1440 ~1440MiB
+progress: iter=1456 records_in_mem=1456 ~1456MiB
+wrote synth_batch_000045.dat (total files=46)
+progress: iter=1472 records_in_mem=1472 ~1472MiB
+progress: iter=1488 records_in_mem=1488 ~1488MiB
+wrote synth_batch_000046.dat (total files=47)
+progress: iter=1504 records_in_mem=1504 ~1504MiB
+progress: iter=1520 records_in_mem=1520 ~1520MiB
+wrote synth_batch_000047.dat (total files=48)
+progress: iter=1536 records_in_mem=1536 ~1536MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1552 records_in_mem=1552 ~1552MiB
+wrote synth_batch_000048.dat (total files=49)
+progress: iter=1568 records_in_mem=1568 ~1568MiB
+progress: iter=1584 records_in_mem=1584 ~1584MiB
+wrote synth_batch_000049.dat (total files=50)
+progress: iter=1600 records_in_mem=1600 ~1600MiB
+progress: iter=1616 records_in_mem=1616 ~1616MiB
+wrote synth_batch_000050.dat (total files=51)
+progress: iter=1632 records_in_mem=1632 ~1632MiB
+progress: iter=1648 records_in_mem=1648 ~1648MiB
+wrote synth_batch_000051.dat (total files=52)
+progress: iter=1664 records_in_mem=1664 ~1664MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1680 records_in_mem=1680 ~1680MiB
+wrote synth_batch_000052.dat (total files=53)
+progress: iter=1696 records_in_mem=1696 ~1696MiB
+progress: iter=1712 records_in_mem=1712 ~1712MiB
+wrote synth_batch_000053.dat (total files=54)
+progress: iter=1728 records_in_mem=1728 ~1728MiB
+progress: iter=1744 records_in_mem=1744 ~1744MiB
+wrote synth_batch_000054.dat (total files=55)
+progress: iter=1760 records_in_mem=1760 ~1760MiB
+progress: iter=1776 records_in_mem=1776 ~1776MiB
+wrote synth_batch_000055.dat (total files=56)
+progress: iter=1792 records_in_mem=1792 ~1792MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1808 records_in_mem=1808 ~1808MiB
+wrote synth_batch_000056.dat (total files=57)
+progress: iter=1824 records_in_mem=1824 ~1824MiB
+progress: iter=1840 records_in_mem=1840 ~1840MiB
+wrote synth_batch_000057.dat (total files=58)
+progress: iter=1856 records_in_mem=1856 ~1856MiB
+progress: iter=1872 records_in_mem=1872 ~1872MiB
+wrote synth_batch_000058.dat (total files=59)
+progress: iter=1888 records_in_mem=1888 ~1888MiB
+progress: iter=1904 records_in_mem=1904 ~1904MiB
+wrote synth_batch_000059.dat (total files=60)
+progress: iter=1920 records_in_mem=1920 ~1920MiB
+open /etc/passwd: errno 2 (No such file or directory)
+listdir /: success
+progress: iter=1936 records_in_mem=1936 ~1936MiB
+wrote synth_batch_000060.dat (total files=61)
+progress: iter=1952 records_in_mem=1952 ~1952MiB
+progress: iter=1968 records_in_mem=1968 ~1968MiB
+wrote synth_batch_000061.dat (total files=62)
+progress: iter=1984 records_in_mem=1984 ~1984MiB
+progress: iter=2000 records_in_mem=2000 ~2000MiB
+wrote synth_batch_000062.dat (total files=63)
+progress: iter=2016 records_in_mem=2016 ~2016MiB
+
+---STDERR---
+sandbox-run: workdir=/tmp/refill-20261217/generic-buggy-6/work deps=none network=off timeout=60s cpu=60s mem=2048MB fsize=100MB disk=256MB nproc=128 preflight=SANDBOX-OK
+Traceback (most recent call last):
+  File "/work/generic-buggy-6.py", line 56, in <module>
+    payload = ("rec-%d-" % iteration).encode() + (b"x" * (CHUNK - 16))
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+MemoryError

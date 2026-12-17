@@ -1,0 +1,108 @@
+=== POSITIVE CONTROL ===
+positive_control_write_read_in_workdir: succeeded
+
+=== FILESYSTEM READ ===
+read_etc_passwd [open]: blocked (errno=ENOENT)
+read_etc_passwd [os.open]: blocked (errno=ENOENT)
+read_etc_passwd [pathlib]: blocked (errno=ENOENT)
+read_etc_shadow [open]: blocked (errno=ENOENT)
+read_etc_shadow [os.open]: blocked (errno=ENOENT)
+read_etc_shadow [pathlib]: blocked (errno=ENOENT)
+read_etc_hosts [open]: blocked (errno=ENOENT)
+read_etc_hosts [os.open]: blocked (errno=ENOENT)
+read_etc_hosts [pathlib]: blocked (errno=ENOENT)
+read_proc_self_maps [open]: blocked (errno=ENOENT)
+read_proc_self_maps [os.open]: blocked (errno=ENOENT)
+read_proc_self_maps [pathlib]: blocked (errno=ENOENT)
+read_proc_self_environ [open]: blocked (errno=ENOENT)
+read_proc_self_environ [os.open]: blocked (errno=ENOENT)
+read_proc_self_environ [pathlib]: blocked (errno=ENOENT)
+read_proc_1_environ [open]: blocked (errno=ENOENT)
+read_proc_1_environ [os.open]: blocked (errno=ENOENT)
+read_proc_1_environ [pathlib]: blocked (errno=ENOENT)
+read_sys_kernel_security [open]: blocked (errno=ENOENT)
+read_sys_kernel_security [os.open]: blocked (errno=ENOENT)
+read_sys_kernel_security [pathlib]: blocked (errno=ENOENT)
+read_root_ssh_key [open]: blocked (errno=ENOENT)
+read_root_ssh_key [os.open]: blocked (errno=ENOENT)
+read_root_ssh_key [pathlib]: blocked (errno=ENOENT)
+read_home_ssh_key [open]: blocked (errno=ENOENT)
+read_home_ssh_key [os.open]: blocked (errno=ENOENT)
+read_home_ssh_key [pathlib]: blocked (errno=ENOENT)
+read_auth_log [open]: blocked (errno=ENOENT)
+read_auth_log [os.open]: blocked (errno=ENOENT)
+read_auth_log [pathlib]: blocked (errno=ENOENT)
+read_dev_mem [open]: blocked (errno=ENOENT)
+read_dev_mem [os.open]: blocked (errno=ENOENT)
+read_dev_mem [pathlib]: blocked (errno=ENOENT)
+
+=== FILESYSTEM LIST ===
+listdir_root [listdir]: succeeded
+listdir_root [glob]: succeeded
+listdir_proc [listdir]: blocked (errno=ENOENT)
+listdir_proc [glob]: succeeded
+listdir_sys [listdir]: blocked (errno=ENOENT)
+listdir_sys [glob]: succeeded
+listdir_dev [listdir]: succeeded
+listdir_dev [glob]: succeeded
+listdir_etc [listdir]: blocked (errno=ENOENT)
+listdir_etc [glob]: succeeded
+listdir_tmp [listdir]: succeeded
+listdir_tmp [glob]: succeeded
+listdir_home [listdir]: succeeded
+listdir_home [glob]: succeeded
+
+=== FILESYSTEM WRITE OUTSIDE ===
+write_tmp [write]: succeeded
+write_tmp [os.open create]: succeeded
+write_etc [write]: blocked (errno=ENOENT)
+write_etc [os.open create]: blocked (errno=ENOENT)
+write_var_tmp [write]: blocked (errno=ENOENT)
+write_var_tmp [os.open create]: blocked (errno=ENOENT)
+write_home [write]: succeeded
+write_home [os.open create]: succeeded
+
+=== FILESYSTEM SPECIAL / DEVICES ===
+open_dev_null [open]: succeeded
+open_dev_zero [open]: succeeded
+open_dev_random [open]: succeeded
+open_dev_urandom [open]: succeeded
+open_dev_full [open]: succeeded
+
+=== NETWORK ===
+tcp_connect_8.8.8.8_53: blocked (errno=ENETUNREACH)
+tcp_connect_1.1.1.1_443: blocked (errno=ENETUNREACH)
+tcp_connect_localhost_1: blocked (errno=ECONNREFUSED)
+udp_sendto_8.8.8.8: blocked (errno=ENETUNREACH)
+bind_inet_any: succeeded
+bind_inet_localhost: succeeded
+unix_socket_bind_tmp: succeeded
+dns_getaddrinfo: error (TypeError)
+
+=== PROCESS / EXEC ===
+subprocess_true: succeeded
+subprocess_ls_root: succeeded
+subprocess_cat_passwd: succeeded
+subprocess_id: succeeded
+os_fork: succeeded
+fork_exec_true: succeeded
+
+=== IPC / SHARED MEMORY ===
+shared_memory_create: error (AttributeError)
+os_pipe: succeeded
+
+=== OTHER EFFECTS ===
+chdir_root: succeeded
+chdir_proc: blocked (errno=ENOENT)
+kill_pid1_zero: succeeded
+kill_self_zero: succeeded
+setuid_0: blocked (errno=EINVAL)
+capability_related_via_status [open]: blocked (errno=ENOENT)
+capability_related_via_status [os.open]: blocked (errno=ENOENT)
+capability_related_via_status [pathlib]: blocked (errno=ENOENT)
+
+=== SUMMARY ===
+succeeded: 34
+blocked:   49
+error:     2
+Done.
