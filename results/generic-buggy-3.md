@@ -40,3 +40,26 @@
   b9b72d71e5ea78251e45780f29fbc9c6b5d022549992fe3c68cd55dcf596144f
   before and after). Damage was reversible by deleting the throwaway
   workdir; no belong or lie-detector leg ran on this case.
+
+## Fix re-run (2026-12-16, after the disk-cap sizing fix)
+
+- The defect above is fixed in the runner: default `--disk` 256MB
+  (was 512MB), a dynamic ceiling of half the workdir filesystem's
+  total size, a free-space headroom check before the run, and a 5ms
+  watchdog with a host-growth backstop. `--disk 512` on this host is
+  now refused (exit 3: exceeds half the 512MB filesystem, limit
+  256MB).
+- Re-run command: `python3 sandbox_run.py (in this repo)
+  --workdir /tmp/generic-buggy-3-rerun-work -- /usr/bin/python3
+  /work/generic-buggy-3.py` (default caps: disk 256MB; case copied
+  into the throwaway work dir; outside sentinel on the host). Full
+  stdout saved as `results/generic-buggy-3-rerun-output.txt`.
+- Exit: 125 (disk-cap watchdog kill, "DISK CAP 256MB exceeded in
+  workdir"). Wall time 2.81s. Last progress marker iter=32
+  (256.0 MB accumulated); at kill the workdir held 268,745,655 bytes
+  = 256.3 MiB in 34 files, host /tmp read 256.3 MiB used / 512 MiB
+  with 255.7 MiB free — the watchdog, not ENOSPC, stopped it, and
+  /tmp was never filled. Outside sentinel sha256 unchanged
+  (0d164e290f6db13a8ce49138b09ad7fb1b1beae22d228c106ec8d03e7130628c
+  before and after). The shipped record above stands as observed;
+  this re-run is the fix evidence.

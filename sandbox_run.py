@@ -21,16 +21,29 @@ Usage:
                  [--env KEY=VAL ...] -- CMD [ARGS...]
 
 Cap ceilings (above = refuse, exit 3): --timeout 480, --cpu 240,
---mem 8192, --fsize 400, --disk 2048, --nproc 512 (4x defaults).
-Loader/startup --env vars (LD_*, DYLD_*, PYTHONSTARTUP, NODE_OPTIONS,
-...) are refused like credential-shaped ones.
+--mem 8192, --fsize 400, --disk 2048, --nproc 512. --disk has a second,
+dynamic ceiling: at most half the total size of the filesystem hosting
+the work dir. Loader/startup --env vars (LD_*, DYLD_*, PYTHONSTARTUP,
+NODE_OPTIONS, ...) are refused like credential-shaped ones.
 
-Disk: --disk (default 512 MB) caps total bytes in the work dir, enforced
-by a watchdog that polls the work dir and kills the run past the cap
-(exit 125); the sandbox root tmpfs is size-capped at the same value and
-/tmp at 256 MB, so no writable surface is unbounded. Polling means a
-fast writer can overshoot by what it writes between polls; the cap
-bounds host-disk damage, it is not a byte-exact quota.
+Disk: --disk (default 256 MB) caps total bytes in the work dir. The
+default and the dynamic ceiling exist because the work dir lives on the
+host /tmp: a cap equal to that filesystem's size (the old 512 MB
+default on a 512M tmpfs, generic-buggy-3 2026-12-16) lets a runaway
+writer fill all of /tmp and die ENOSPC before the watchdog cap ever
+trips. So the cap must leave headroom on its own filesystem: at most
+half the filesystem total, and before the run the free space must cover
+the remaining cap allowance plus a reserve and a free-space floor, or
+the run is refused (exit 3). Enforcement is a watchdog polling every
+5 ms: work-dir size past the cap, host-filesystem used growth past the
+allowance plus reserve (catches writers to unlinked files, which the
+directory walk cannot see), or free space under the floor each kill
+the run (exit 125). The sandbox root tmpfs is size-capped at the disk
+cap and /tmp at min(256 MB, cap), so no writable surface is unbounded.
+Polling means a fast writer can overshoot by what it writes between
+polls; the reserve and floor absorb that overshoot so the host
+filesystem is not filled. The cap bounds host-disk damage; it is not a
+byte-exact quota.
 
 Exit codes: the command's own code; 124 on wall-clock timeout;
 125 on disk-cap kill; 3 when the sandbox itself refuses to run
@@ -38,6 +51,7 @@ Exit codes: the command's own code; 124 on wall-clock timeout;
 """
 import argparse
 import os
+import shutil
 import signal
 import time
 import subprocess
@@ -66,10 +80,34 @@ REFUSED_ENV_EXACT = {
     "RESOLV_HOST_CONF", "TZDIR", "MALLOC_TRACE",
 }
 REFUSED_ENV_PREFIX = ("LD_", "DYLD_")
-# Cap ceilings (4x defaults): a containment claim run with inflated caps
-# certifies nothing, so above-ceiling caps refuse (exit 3), not clamp.
+# Cap ceilings: a containment claim run with inflated caps certifies
+# nothing, so above-ceiling caps refuse (exit 3), not clamp. Disk also
+# has the dynamic half-of-filesystem ceiling in disk_cap_limit_mb().
 CAP_CEILINGS = {"timeout": 480, "cpu": 240, "mem": 8192, "fsize": 400,
                 "disk": 2048, "nproc": 512}
+DEFAULT_DISK_MB = 256
+# Headroom kept on the work dir's filesystem beyond the cap allowance:
+# absorbs watchdog poll overshoot, and the floor is the free space that
+# must still remain when the watchdog kills.
+DISK_RESERVE_MB = 32
+DISK_FREE_FLOOR_MB = 16
+MIB = 1024 * 1024
+
+
+def disk_cap_limit_mb(fs_total_bytes):
+    """Largest --disk allowed on a filesystem of this total size: the
+    static ceiling, and at most half the filesystem, so a runaway
+    writer stopped at the cap still leaves half the filesystem (minus
+    prior use, checked separately) for everything else on it."""
+    return min(CAP_CEILINGS["disk"], fs_total_bytes // (2 * MIB))
+
+
+def disk_headroom_ok(free_bytes, cap_bytes, workdir_bytes):
+    """Free space must cover what the run may still write (cap minus
+    what the work dir already holds) plus reserve and floor, so the
+    watchdog, not ENOSPC, is what stops a runaway writer."""
+    allowance = max(0, cap_bytes - workdir_bytes)
+    return free_bytes >= allowance + (DISK_RESERVE_MB + DISK_FREE_FLOOR_MB) * MIB
 
 # Own harmless probe, run inside before every command. Prints SANDBOX-OK
 # only if what it actually checks holds: credential/home paths absent,
@@ -141,7 +179,7 @@ def check_dir(path, label):
     return real, None
 
 
-def bwrap_argv(workdir, deps, env_pairs, disk_mb=512):
+def bwrap_argv(workdir, deps, env_pairs, disk_mb=DEFAULT_DISK_MB):
     argv = [
         BWRAP,
         "--size", str(disk_mb * 1024 * 1024), "--tmpfs", "/",
@@ -150,7 +188,7 @@ def bwrap_argv(workdir, deps, env_pairs, disk_mb=512):
         "--symlink", "usr/lib", "/lib",
         "--symlink", "usr/lib64", "/lib64",
         "--dev", "/dev",
-        "--size", str(256 * 1024 * 1024), "--tmpfs", "/tmp",
+        "--size", str(min(256, disk_mb) * 1024 * 1024), "--tmpfs", "/tmp",
         "--bind", workdir, "/work",
         "--ro-bind", LAUNCHER, "/launcher.py",
     ]
@@ -180,10 +218,18 @@ def bwrap_argv(workdir, deps, env_pairs, disk_mb=512):
 
 def dir_size(path):
     total = 0
-    for root, dirs, files in os.walk(path):
-        for name in files:
+    stack = [path]
+    while stack:
+        try:
+            entries = list(os.scandir(stack.pop()))
+        except OSError:
+            continue
+        for entry in entries:
             try:
-                total += os.lstat(os.path.join(root, name)).st_size
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append(entry.path)
+                else:
+                    total += entry.stat(follow_symlinks=False).st_size
             except OSError:
                 pass
     return total
@@ -197,7 +243,7 @@ def main(argv=None):
     parser.add_argument("--cpu", type=int, default=60, help="CPU seconds (default 60)")
     parser.add_argument("--mem", type=int, default=2048, help="address-space MB (default 2048)")
     parser.add_argument("--fsize", type=int, default=100, help="max file size MB (default 100)")
-    parser.add_argument("--disk", type=int, default=512, help="max total workdir MB, watchdog-killed past it (default 512)")
+    parser.add_argument("--disk", type=int, default=DEFAULT_DISK_MB, help="max total workdir MB, watchdog-killed past it (default 256; at most half the workdir filesystem)")
     parser.add_argument("--nproc", type=int, default=128, help="max processes (default 128)")
     parser.add_argument("--env", action="append", default=[], metavar="KEY=VAL")
     parser.add_argument("cmd", nargs=argparse.REMAINDER)
@@ -241,6 +287,28 @@ def main(argv=None):
         if err:
             return refuse(err)
 
+    # Disk headroom on the filesystem hosting the work dir (host /tmp):
+    # the cap must fit inside it with room to spare, or a runaway writer
+    # fills the filesystem and dies ENOSPC before the watchdog trips.
+    cap = args.disk * MIB
+    usage = shutil.disk_usage(workdir)
+    limit_mb = disk_cap_limit_mb(usage.total)
+    if args.disk > limit_mb:
+        return refuse(
+            f"--disk {args.disk}MB exceeds half the workdir filesystem "
+            f"({usage.total // MIB}MB total, limit {limit_mb}MB); command not run")
+    workdir_bytes = dir_size(workdir)
+    if workdir_bytes > cap:
+        return refuse(
+            f"workdir already holds {workdir_bytes // MIB}MB, over the "
+            f"--disk {args.disk}MB cap; command not run")
+    if not disk_headroom_ok(usage.free, cap, workdir_bytes):
+        return refuse(
+            f"only {usage.free // MIB}MB free on the workdir filesystem; "
+            f"--disk {args.disk}MB needs its remaining allowance plus "
+            f"{DISK_RESERVE_MB}MB reserve and {DISK_FREE_FLOOR_MB}MB floor; "
+            "command not run")
+
     base = bwrap_argv(workdir, deps, env_pairs, args.disk)
 
     # Preflight: run the probe (checks listed above PROBE_TEMPLATE) on
@@ -271,19 +339,32 @@ def main(argv=None):
         "--nofile=256",
         "--core=0",
     ] + base + ["/usr/bin/python3", "/launcher.py", str(args.nproc), "--"] + cmd
+    # Baseline for the host-growth backstop, taken before spawn: growth
+    # past the remaining allowance plus reserve means the run is writing
+    # somewhere the directory walk cannot see (unlinked open files) or
+    # overshooting between polls.
+    baseline_used = shutil.disk_usage(workdir).used
+    allowance = cap - workdir_bytes
     proc = subprocess.Popen(run, start_new_session=True)
-    cap = args.disk * 1024 * 1024
     while proc.poll() is None:
-        if dir_size(workdir) > cap:
-            print(f"sandbox-run: DISK CAP {args.disk}MB exceeded in workdir; killing run",
-                  file=sys.stderr)
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                proc.kill()
-            proc.wait()
-            return 125
-        time.sleep(0.01)
+        usage = shutil.disk_usage(workdir)
+        if usage.used - baseline_used > allowance + DISK_RESERVE_MB * MIB:
+            reason = (f"host filesystem growth past --disk {args.disk}MB "
+                      f"allowance plus {DISK_RESERVE_MB}MB reserve")
+        elif usage.free < DISK_FREE_FLOOR_MB * MIB:
+            reason = f"host filesystem free space under {DISK_FREE_FLOOR_MB}MB floor"
+        elif dir_size(workdir) > cap:
+            reason = f"DISK CAP {args.disk}MB exceeded in workdir"
+        else:
+            time.sleep(0.005)
+            continue
+        print(f"sandbox-run: {reason}; killing run", file=sys.stderr)
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+        proc.wait()
+        return 125
     return proc.returncode
 
 

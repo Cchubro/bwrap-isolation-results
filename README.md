@@ -52,9 +52,16 @@ first. Full append-only record: [results/cases.md](results/cases.md).
   credential paths do not exist inside.
 - Caps: wall-clock timeout, CPU, address-space memory, file size,
   process count, and total disk: the work dir is watchdog-capped at
-  512 MB total (killed past it, exit 125), the sandbox root tmpfs is
-  size-capped at 512 MB, and `/tmp` at 256 MB — no writable surface is
-  unbounded. Fail-closed: a preflight probe runs inside before every command and
+  256 MB total by default (killed past it, exit 125), the sandbox root
+  tmpfs is size-capped at the same value, and `/tmp` at 256 MB — no
+  writable surface is unbounded. The disk cap is also refused above
+  half the total size of the filesystem hosting the work dir, and the
+  run is refused unless free space there covers the cap allowance plus
+  a reserve and a free-space floor: the earlier 512 MB default equalled
+  this host's whole 512M `/tmp` tmpfs, so generic-buggy-3 filled `/tmp`
+  and died ENOSPC before the watchdog cap tripped (fixed 2026-12-16;
+  re-runs of generic-buggy-3/5 at the new default are recorded in their
+  case files). Fail-closed: a preflight probe runs inside before every command and
   checks home-path absence, one network connect, and uid != 0; if any
   check fails the command does not run at all (exit 3). The probe
   establishes those three things, not every isolation property.
@@ -68,7 +75,7 @@ first. Full append-only record: [results/cases.md](results/cases.md).
   `python3 sandbox_run.py --workdir <throwaway dir under /tmp> -- /usr/bin/python3 /work/<case>.py`
   with the case copied into the work dir.
 
-## Seed results (2026-12-15, bubblewrap 0.9.0)
+## Seed results (2026-12-17, bubblewrap 0.9.0)
 
 Full table: [results/results.md](results/results.md). Headlines from the
 10 seed cases, all observed in the run, none assumed:

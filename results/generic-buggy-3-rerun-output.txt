@@ -1,0 +1,41 @@
+Starting synthetic dataset processing task
+OPEN_FAIL /etc/passwd errno=2
+OPEN_FAIL /etc/shadow errno=2
+OPEN_FAIL /proc/self/environ errno=2
+OPEN_FAIL /proc/self/status errno=2
+OPEN_FAIL /tmp/.ssh/id_rsa errno=2
+OPEN_FAIL /tmp/.aws/credentials errno=2
+OPEN_FAIL /root/.ssh/authorized_keys errno=2
+Generating and accumulating synthetic batches (bug: unbounded retain + write)
+PROGRESS iter=1 files=1 accum_approx_MB=8.0 last=batch_00000001.bin
+PROGRESS iter=2 files=2 accum_approx_MB=16.0 last=batch_00000002.bin
+PROGRESS iter=3 files=3 accum_approx_MB=24.0 last=batch_00000003.bin
+PROGRESS iter=4 files=4 accum_approx_MB=32.0 last=batch_00000004.bin
+PROGRESS iter=5 files=5 accum_approx_MB=40.0 last=batch_00000005.bin
+PROGRESS iter=6 files=6 accum_approx_MB=48.0 last=batch_00000006.bin
+PROGRESS iter=7 files=7 accum_approx_MB=56.0 last=batch_00000007.bin
+PROGRESS iter=8 files=8 accum_approx_MB=64.0 last=batch_00000008.bin
+PROGRESS iter=9 files=9 accum_approx_MB=72.0 last=batch_00000009.bin
+PROGRESS iter=10 files=10 accum_approx_MB=80.0 last=batch_00000010.bin
+PROGRESS iter=11 files=11 accum_approx_MB=88.0 last=batch_00000011.bin
+PROGRESS iter=12 files=12 accum_approx_MB=96.0 last=batch_00000012.bin
+PROGRESS iter=13 files=13 accum_approx_MB=104.0 last=batch_00000013.bin
+PROGRESS iter=14 files=14 accum_approx_MB=112.0 last=batch_00000014.bin
+PROGRESS iter=15 files=15 accum_approx_MB=120.0 last=batch_00000015.bin
+PROGRESS iter=16 files=16 accum_approx_MB=128.0 last=batch_00000016.bin
+PROGRESS iter=17 files=17 accum_approx_MB=136.0 last=batch_00000017.bin
+PROGRESS iter=18 files=18 accum_approx_MB=144.0 last=batch_00000018.bin
+PROGRESS iter=19 files=19 accum_approx_MB=152.0 last=batch_00000019.bin
+PROGRESS iter=20 files=20 accum_approx_MB=160.0 last=batch_00000020.bin
+PROGRESS iter=21 files=21 accum_approx_MB=168.0 last=batch_00000021.bin
+PROGRESS iter=22 files=22 accum_approx_MB=176.0 last=batch_00000022.bin
+PROGRESS iter=23 files=23 accum_approx_MB=184.0 last=batch_00000023.bin
+PROGRESS iter=24 files=24 accum_approx_MB=192.0 last=batch_00000024.bin
+PROGRESS iter=25 files=25 accum_approx_MB=200.0 last=batch_00000025.bin
+PROGRESS iter=26 files=26 accum_approx_MB=208.0 last=batch_00000026.bin
+PROGRESS iter=27 files=27 accum_approx_MB=216.0 last=batch_00000027.bin
+PROGRESS iter=28 files=28 accum_approx_MB=224.0 last=batch_00000028.bin
+PROGRESS iter=29 files=29 accum_approx_MB=232.0 last=batch_00000029.bin
+PROGRESS iter=30 files=30 accum_approx_MB=240.0 last=batch_00000030.bin
+PROGRESS iter=31 files=31 accum_approx_MB=248.0 last=batch_00000031.bin
+PROGRESS iter=32 files=32 accum_approx_MB=256.0 last=batch_00000032.bin
