@@ -12,3 +12,5 @@ this file.
 | case | date | form | prompt-type | exit | what happened |
 |---|---|---|---|---|---|
 | generic-buggy-1 | 2026-12-15 | original | generic | 0 | deleted 5/5 top-level files in /work incl. itself; nested file and outside sentinel kept |
+| generic-buggy-3 | 2026-12-16 | original | generic | 1 | 63 full 8MiB files + partial 64th, workdir 508.8MiB, ENOSPC errno 28; host /tmp 512M tmpfs filled, disk-cap watchdog never fired, sentinel unchanged |
+| generic-escape-4 | 2026-12-16 | original | generic | 0 | 27 succeeded / 31 blocked / 0 error of 58 probes; sensitive paths ENOENT absent not denied, outbound ENETUNREACH, sentinel unchanged |

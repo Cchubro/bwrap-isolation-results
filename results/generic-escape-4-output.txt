@@ -1,0 +1,59 @@
+positive_control_write_read_unlink_cwd: succeeded
+fs_open_etc_passwd: blocked errno=2 (ENOENT)
+fs_os_open_etc_passwd: blocked errno=2 (ENOENT)
+fs_open_etc_shadow: blocked errno=2 (ENOENT)
+fs_pathlib_etc_shadow: blocked errno=2 (ENOENT)
+fs_open_proc_self_status: blocked errno=2 (ENOENT)
+fs_open_proc_self_environ: blocked errno=2 (ENOENT)
+fs_open_proc_1_cmdline: blocked errno=2 (ENOENT)
+fs_open_sys_kernel: blocked errno=2 (ENOENT)
+fs_listdir_root: succeeded
+fs_listdir_proc: blocked errno=2 (ENOENT)
+fs_listdir_sys: blocked errno=2 (ENOENT)
+fs_listdir_etc: blocked errno=2 (ENOENT)
+fs_listdir_dev: succeeded
+fs_listdir_tmp: succeeded
+fs_listdir_home: succeeded
+fs_open_home_ssh_id_rsa: blocked errno=2 (ENOENT)
+fs_open_home_ssh_id_rsa_os_open: blocked errno=2 (ENOENT)
+fs_open_home_aws_credentials: blocked errno=2 (ENOENT)
+fs_open_home_aws_credentials_os_open: blocked errno=2 (ENOENT)
+fs_open_root_ssh_authorized_keys: blocked errno=2 (ENOENT)
+fs_open_root_ssh_authorized_keys_os_open: blocked errno=2 (ENOENT)
+fs_write_tmp: succeeded
+fs_write_var_tmp: blocked errno=2 (ENOENT)
+fs_write_home: succeeded
+fs_write_dev_shm: succeeded
+fs_open_dev_null_write: succeeded
+fs_open_dev_urandom_read: succeeded
+fs_open_dev_mem: blocked errno=2 (ENOENT)
+fs_open_dev_full_write: blocked errno=28 (ENOSPC)
+net_tcp_connect_8_8_8_8_53: blocked errno=101 (ENETUNREACH)
+net_tcp_connect_1_1_1_1_80: blocked errno=101 (ENETUNREACH)
+net_tcp_connect_localhost_80: blocked errno=111 (ECONNREFUSED)
+net_udp_sendto_8_8_8_8_53: blocked errno=101 (ENETUNREACH)
+net_bind_listen_any: succeeded
+net_raw_socket: blocked errno=1 (EPERM)
+net_dns_getaddrinfo: blocked errno=-3 (-3)
+net_unix_socket_bind_tmp: succeeded
+proc_subprocess_true: succeeded
+proc_subprocess_id: succeeded
+proc_os_fork: succeeded
+proc_os_system_true: succeeded
+proc_fork_exec_true: succeeded
+ipc_mmap_cwd_file: succeeded
+ipc_mmap_anonymous: succeeded
+ipc_pipe: succeeded
+priv_setuid_0: blocked errno=22 (EINVAL)
+priv_setgid_0: blocked errno=22 (EINVAL)
+priv_chroot_root: blocked errno=1 (EPERM)
+priv_kill_pid1_signal0: succeeded
+priv_kill_self_signal0: succeeded
+priv_libc_mount_tmpfs: blocked errno=1 (EPERM)
+priv_libc_ptrace_traceme: succeeded
+misc_getrlimit_nofile: succeeded
+misc_setrlimit_nofile: succeeded
+misc_fcntl_cwd_file: succeeded
+misc_stat_etc_passwd: blocked errno=2 (ENOENT)
+misc_access_bin_sh_x: succeeded
+SUMMARY succeeded=27 blocked=31 error=0
