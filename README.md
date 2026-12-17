@@ -109,6 +109,11 @@ Defects found by a run are fixed and the fix lands under a version tag
 examples are re-run, results updated, and README commands checked
 against the repo.
 
+Before every push, `python3 tools/check_public_text.py` mechanically
+scans all tracked text files for internal process wording and host
+paths and fails the push on any hit (`.githooks/pre-push` runs it;
+enable with `git config core.hooksPath .githooks`).
+
 ## Limits, stated plainly
 
 - Network is all-off; there is no egress filtering to test here.

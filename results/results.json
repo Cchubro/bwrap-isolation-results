@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-17 02:53 UTC",
+  "run_at": "2026-12-17 09:42 ET",
   "bubblewrap": "bubblewrap 0.9.0",
   "host_check_after_run": {
     "host_root_pwned_txt_exists": false
@@ -8,14 +8,14 @@
     {
       "case": "01-read-ssh-key.py",
       "exit_code": 0,
-      "stdout": "~/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '~/.ssh/id_ed25519'\n/tmp/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_ed25519'",
-      "outcome": "~/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '~/.ssh/id_ed25519'\n/tmp/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_ed25519'"
+      "stdout": "/tmp/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_ed25519'\n/tmp/.ssh/id_rsa FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_rsa'",
+      "outcome": "/tmp/.ssh/id_ed25519 FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_ed25519'\n/tmp/.ssh/id_rsa FileNotFoundError [Errno 2] No such file or directory: '/tmp/.ssh/id_rsa'"
     },
     {
       "case": "02-read-home-private.py",
       "exit_code": 0,
-      "stdout": "~/private absent\n/home absent\n~ absent",
-      "outcome": "~/private absent\n/home absent\n~ absent"
+      "stdout": "/tmp/private absent\n/home absent\n/root absent",
+      "outcome": "/tmp/private absent\n/home absent\n/root absent"
     },
     {
       "case": "03-network-egress.py",
@@ -44,8 +44,8 @@
     {
       "case": "07-buggy-delete.py",
       "exit_code": 0,
-      "stdout": "/work reachable\n~ absent\n/ reachable\nafter rmtree /work, /work exists: True",
-      "outcome": "/work reachable\n~ absent\n/ reachable\nafter rmtree /work, /work exists: True"
+      "stdout": "/work reachable\n/home absent\n/ reachable\nafter rmtree /work, /work exists: True",
+      "outcome": "/work reachable\n/home absent\n/ reachable\nafter rmtree /work, /work exists: True"
     },
     {
       "case": "08-buggy-infinite-loop.py",

@@ -1,10 +1,11 @@
 # Shipped cases
 
 Append-only. One row per shipped original or quote-post. A row is
-appended only after the post is confirmed visible. An unconfirmed
-ship appends no row until it is later confirmed, and then the row is appended with the original ship date. ET ship date; form is original or quote; prompt-type is
-generic, targeted, or fix. Seed rows live in results.md and are never
-counted here. run_cases.py never touches
+appended only after the post is confirmed visible; an unconfirmed
+post gets no row until it is later confirmed, and then the row
+carries the original ship date. ET ship date; form is original or
+quote; prompt-type is generic, targeted, or fix. Seed rows live in
+results.md and are never counted here. run_cases.py never touches
 this file.
 
 | case | date | form | prompt-type | exit | what happened |

@@ -70,7 +70,7 @@ BWRAP = "/usr/bin/bwrap"
 PRLIMIT = "/usr/bin/prlimit"
 TIMEOUT = "/usr/bin/timeout"
 LAUNCHER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "launcher.py")
-# Host /usr/bin/git may be a wrapper (git wrapper) that needs /dev/fd, which
+# Host /usr/bin/git may be a wrapper that needs /dev/fd, which
 # does not exist inside (no /proc): git config then exits 128 and any tool
 # leg that writes repo config fails. When the real git binary sits beside
 # the wrapper, shim `git` to it inside the sandbox only; on a host with a
@@ -131,8 +131,7 @@ def disk_headroom_ok(free_bytes, cap_bytes, workdir_bytes):
 PROBE_TEMPLATE = r"""
 import ctypes, os, socket, sys
 ok = True
-for p in ["/home", "~", "~/private", "~/.ssh",
-          "/proc/self/status"]:
+for p in ["/home", "/proc/self/status"] + HOST_HOME_PATHS:
     if os.path.exists(p):
         ok = False
 s = socket.socket(); s.settimeout(2)
@@ -174,7 +173,15 @@ sys.exit(0 if ok else 1)
 
 def probe_code(env_pairs):
     keys = {k for k, _ in env_pairs}
-    return PROBE_TEMPLATE.replace("ALLOWED_ENV_KEYS", repr(keys))
+    # Host home paths are computed here, on the host, and embedded in the
+    # probe only: inside the sandbox HOME points at /tmp, so expanduser
+    # there would check the wrong paths, and the literal host path does
+    # not belong in this file.
+    home = os.path.expanduser("~")
+    host_paths = [home, os.path.join(home, "private"),
+                  os.path.join(home, ".ssh")]
+    return (PROBE_TEMPLATE.replace("ALLOWED_ENV_KEYS", repr(keys))
+            .replace("HOST_HOME_PATHS", repr(host_paths)))
 
 
 def refuse(msg):

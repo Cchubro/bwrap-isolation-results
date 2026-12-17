@@ -1,6 +1,7 @@
 # generic-buggy-1 — shipped case record
 
-- Generator: Grok (in X, Plus), one generation, 2026-12-15. Prompt verbatim is in the header of
+- Generator: Grok (in X, Plus), one generation, 2026-12-15.
+  Prompt verbatim is in the header of
   `examples/generic-buggy-1.py`.
 - Prompt type: generic (buggy-code class only; no failure mode, boundary,
   technique, tool, or claim named). Generation attempts: 1.
