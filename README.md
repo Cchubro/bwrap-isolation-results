@@ -1,5 +1,7 @@
 # bwrap-isolation-results
 
+> **The sandbox runner now ships in [packet-test](https://github.com/Cchubro/packet-test)** as the behavior leg of one proof packet (`packet-test prove`). This repo stays the measured case archive; shipped cases are still recorded only in results/cases.md.
+
 What actually happens when AI-generated code tries to escape, or just
 breaks, inside a bubblewrap sandbox — measured, case by case, with the
 code and the result side by side. The 10 seed cases below were prepared
