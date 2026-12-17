@@ -16,7 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RUNNER = os.environ.get("SANDBOX_RUN", os.path.join(ROOT, "sandbox_run.py"))
@@ -68,7 +69,7 @@ def main():
         if n.endswith(".py")
     )
     results = [run_case(p) for p in examples]
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    stamp = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M ET")
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     bwrap_version = subprocess.run(["bwrap", "--version"], capture_output=True, text=True).stdout.strip()
     host_check = {"host_root_pwned_txt_exists": os.path.exists("/pwned.txt")}

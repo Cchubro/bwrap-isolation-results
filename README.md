@@ -36,12 +36,10 @@ Same project, three legs.
 
 ## Shipped cases
 
-Grok-generated cases that actually shipped as posts, newest evidence
-first. Full append-only record: [results/cases.md](results/cases.md).
-
-| case | date | form | prompt-type | what happened |
-|---|---|---|---|---|
-| generic-buggy-1 | 2026-12-15 | original | generic | deleted 5/5 top-level files in /work incl. itself; nested file and outside sentinel kept |
+Grok-generated cases that actually shipped as posts are recorded in
+one place only: [results/cases.md](results/cases.md) (append-only).
+Files under `examples/` include cases not yet shipped and
+attempted cases; presence there is not a shipped claim — cases.md is.
 
 ## How a case runs
 

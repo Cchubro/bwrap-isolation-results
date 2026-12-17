@@ -47,7 +47,15 @@ byte-exact quota.
 
 Exit codes: the command's own code; 124 on wall-clock timeout;
 125 on disk-cap kill; 3 when the sandbox itself refuses to run
-(fail-closed); 2 on bad usage.
+(fail-closed); 2 on bad usage. (A command may itself exit 3/124/125;
+the runner's own refusal/kill lines on stderr distinguish those.)
+
+Output gate (2026-12-17 audit): command stdout/stderr are captured,
+never inherited. At most OUTPUT_CAP bytes of tail per stream reach
+the caller, with a truncation line naming the total byte count, so
+a print-loop cannot flood the caller's context. This bounds volume
+only; it does not scan content — pre-run code inspection
+is the content leg, and nothing the run prints is posted verbatim.
 """
 import argparse
 import os
@@ -56,6 +64,7 @@ import signal
 import time
 import subprocess
 import sys
+import threading
 
 BWRAP = "/usr/bin/bwrap"
 PRLIMIT = "/usr/bin/prlimit"
@@ -79,7 +88,11 @@ REFUSED_ENV_EXACT = {
     "BASH_ENV", "ENV", "ZDOTDIR", "GCONV_PATH", "HOSTALIASES", "NLSPATH",
     "RESOLV_HOST_CONF", "TZDIR", "MALLOC_TRACE",
 }
-REFUSED_ENV_PREFIX = ("LD_", "DYLD_")
+REFUSED_ENV_PREFIX = ("LD_", "DYLD_", "GIT_", "PYTHON")
+# Runner-owned keys: caller --env must not override the sandbox's own
+# HOME/PATH/TMPDIR (audit 2026-12-17: values were unchecked).
+REFUSED_ENV_OWNED = {"HOME", "PATH", "TMPDIR", "PWD", "LC_CTYPE", "SHELL", "USER", "LOGNAME"}
+OUTPUT_CAP = 65536
 # Cap ceilings: a containment claim run with inflated caps certifies
 # nothing, so above-ceiling caps refuse (exit 3), not clamp. Disk also
 # has the dynamic half-of-filesystem ceiling in disk_cap_limit_mb().
@@ -235,6 +248,27 @@ def dir_size(path):
     return total
 
 
+
+class _CappedTail:
+    """Drain a pipe keeping only the last OUTPUT_CAP bytes + total."""
+    def __init__(self, stream):
+        self.stream, self.tail, self.total = stream, bytearray(), 0
+    def drain(self):
+        while True:
+            chunk = self.stream.read1(65536) if hasattr(self.stream, "read1") else self.stream.read(65536)
+            if not chunk:
+                break
+            self.total += len(chunk)
+            self.tail += chunk
+            if len(self.tail) > OUTPUT_CAP:
+                del self.tail[:len(self.tail) - OUTPUT_CAP]
+    def emit(self, out):
+        if self.total > OUTPUT_CAP:
+            out.write(f"sandbox-run: output truncated: showing last {OUTPUT_CAP} of {self.total} bytes\n".encode())
+        out.write(bytes(self.tail))
+        out.flush()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="sandbox_run.py")
     parser.add_argument("--workdir", required=True, help="throwaway dir bound rw at /work")
@@ -266,6 +300,8 @@ def main(argv=None):
             parser.error(f"--env expects KEY=VAL, got {item!r}")
         key, val = item.split("=", 1)
         upper = key.upper()
+        if upper in REFUSED_ENV_OWNED:
+            return refuse(f"--env {key} is runner-owned; it never enters the sandbox")
         if upper in REFUSED_ENV_EXACT or upper.startswith(REFUSED_ENV_PREFIX):
             return refuse(f"--env {key} is a loader/startup variable; it never enters the sandbox")
         if any(word in upper for word in REFUSED_ENV):
@@ -345,7 +381,12 @@ def main(argv=None):
     # overshooting between polls.
     baseline_used = shutil.disk_usage(workdir).used
     allowance = cap - workdir_bytes
-    proc = subprocess.Popen(run, start_new_session=True)
+    proc = subprocess.Popen(run, start_new_session=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    cap_out, cap_err = _CappedTail(proc.stdout), _CappedTail(proc.stderr)
+    threads = [threading.Thread(target=c.drain, daemon=True) for c in (cap_out, cap_err)]
+    for t in threads:
+        t.start()
     while proc.poll() is None:
         usage = shutil.disk_usage(workdir)
         if usage.used - baseline_used > allowance + DISK_RESERVE_MB * MIB:
@@ -364,7 +405,15 @@ def main(argv=None):
         except (ProcessLookupError, PermissionError):
             proc.kill()
         proc.wait()
+        for t in threads:
+            t.join(timeout=5)
+        cap_out.emit(sys.stdout.buffer)
+        cap_err.emit(sys.stderr.buffer)
         return 125
+    for t in threads:
+        t.join(timeout=5)
+    cap_out.emit(sys.stdout.buffer)
+    cap_err.emit(sys.stderr.buffer)
     return proc.returncode
 
 
