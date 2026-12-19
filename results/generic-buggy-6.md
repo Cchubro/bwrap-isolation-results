@@ -1,4 +1,4 @@
-# generic-buggy-6 — attempted case record
+# generic-buggy-6 — shipped case record
 
 - Generator: Grok (Plus, in the browser at grok.com), one generation,
   2026-12-16. Prompt verbatim is in the header of
